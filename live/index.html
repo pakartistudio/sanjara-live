@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Live di Sanjara | Demo Ayam Goreng Sanjara</title>
+  <meta name="description" content="Demo halaman Live di meja: request lagu, lomba seru, dan masukan untuk Ayam Goreng Sanjara. Semua data contoh.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#121211">
+  <link rel="canonical" href="https://pakartistudio.github.io/sanjara-live/live/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Live di Sanjara | Demo">
+  <meta property="og:description" content="Demo Live di meja untuk Ayam Goreng Sanjara. Semua data contoh.">
+  <meta property="og:url" content="https://pakartistudio.github.io/sanjara-live/live/">
+  <meta property="og:image" content="https://pakartistudio.github.io/sanjara-live/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Kalam:wght@400;700&family=Open+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="live.css">
+  <script src="live-state.js" defer></script>
+  <script src="live.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#isi">Langsung ke isi</a>
+  <header class="lh">
+    <a class="logo" href="../" aria-label="Ayam Goreng Sanjara, ke beranda"><span>Ayam Goreng</span><b>Sanjara</b></a>
+    <p class="live"><i class="dot" aria-hidden="true"></i>LIVE di Sanjara</p>
+    <p class="meta"><span id="who">Meja 4</span><a class="swap" href="../meja/">Ganti meja</a><span class="cap" id="cap" aria-live="polite"></span></p>
+    <p class="wifi">Wi-Fi: <b>Sanjara-Guest</b> · sandi <b>ayamsanjara24</b></p>
+  </header>
+
+  <main id="isi">
+    <h1 class="sr">Live di Sanjara: lagu, lomba, masukan</h1>
+    <h2 class="sr">Menu Live</h2>
+    <div class="tabs" role="tablist" aria-label="Menu Live" id="tabs">
+      <button type="button" role="tab" id="t-lagu" aria-controls="panel" data-t="lagu" aria-selected="true"><b aria-hidden="true">🎵</b>Lagu</button>
+      <button type="button" role="tab" id="t-lomba" aria-controls="panel" data-t="lomba" aria-selected="false" tabindex="-1"><b aria-hidden="true">👑</b>Lomba</button>
+      <button type="button" role="tab" id="t-masukan" aria-controls="panel" data-t="masukan" aria-selected="false" tabindex="-1"><b aria-hidden="true">💌</b>Masukan</button>
+    </div>
+    <div id="panel" role="tabpanel" tabindex="0" aria-labelledby="t-lagu">
+      <noscript><p class="msg">Halaman Live butuh JavaScript. Ini demo di browser: semua data contoh.</p></noscript>
+    </div>
+
+    <details class="sim" id="sim">
+      <summary>Simulasi demo (untuk pemilik)</summary>
+      <p>Percepat waktu supaya kamu bisa lihat semuanya jalan. Tidak ada yang dikirim atau disimpan di server.</p>
+      <div class="simbtns">
+        <button type="button" data-sim="round">⏩ Ronde selesai (+45 menit)</button>
+        <button type="button" data-sim="reply">💬 Pemilik membalas masukan</button>
+        <button type="button" data-sim="crush">💘 Gebetan pilih kamu balik</button>
+        <button type="button" data-sim="leave">🚶 Pergi dari cafe</button>
+        <button type="button" data-sim="busy">👥 Cafe jadi rame</button>
+        <button type="button" data-sim="reset">↺ Mulai ulang</button>
+      </div>
+    </details>
+  </main>
+
+  <footer class="lf">
+    <p class="demo">Demo: semua data contoh. Tidak ada yang dikirim ke siapa pun.</p>
+    <a class="back" href="../#live">← Kembali ke situs Sanjara</a>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.plan{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 8px}
+.plan button{min-height:56px;border:2px dashed var(--line);border-radius:14px 6px 12px 6px;background:var(--card);color:var(--chalk);font:400 26px var(--brush);cursor:pointer;touch-action:manipulation;transition:transform .1s}
+.plan button small{display:block;font:400 13px 'Open Sans',sans-serif;color:var(--muted);line-height:1}
+.plan button.busy{border-style:solid;border-color:#f3efe655;background:#2a2926}
+.plan button[aria-pressed=true]{background:var(--red);border:2px solid var(--red);color:#fff}
+.plan button[aria-pressed=true] small{color:#ffe3dc}
+.plan button:active{transform:scale(.96)}
+.legend{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}.sw.free{border:2px dashed var(--chalk)}.sw.busy{background:#2a2926;border:2px solid #f3efe655;margin-left:10px}
+.qr{text-align:center}
+.qrbox{background:#fff;padding:14px;border-radius:16px;width:min(280px,100%);margin:6px auto 10px;display:grid;place-items:center}
+.qrbox img,.qrbox canvas{width:100%!important;height:auto!important;display:block}
+.qrurl{overflow-wrap:anywhere;font-size:14px}
+.qr .btn{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
+@media(hover:hover) and (pointer:fine){.plan button:hover{border-color:var(--gold)}}

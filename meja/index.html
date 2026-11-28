@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pilih Meja Kamu | Live di Sanjara</title>
+  <meta name="description" content="Demo: pilih meja tempat kamu duduk di Ayam Goreng Sanjara, lalu masuk Live. Semua data contoh.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#121211">
+  <link rel="canonical" href="https://pakartistudio.github.io/sanjara-live/meja/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pilih meja kamu | Live di Sanjara">
+  <meta property="og:description" content="Demo Live di meja untuk Ayam Goreng Sanjara. Semua data contoh.">
+  <meta property="og:url" content="https://pakartistudio.github.io/sanjara-live/meja/">
+  <meta property="og:image" content="https://pakartistudio.github.io/sanjara-live/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Kalam:wght@400;700&family=Open+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../live/live.css">
+  <link rel="stylesheet" href="meja.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="../live/live-state.js" defer></script>
+  <script src="meja.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#isi">Langsung ke isi</a>
+  <header class="lh">
+    <a class="logo" href="../" aria-label="Ayam Goreng Sanjara, ke beranda"><span>Ayam Goreng</span><b>Sanjara</b></a>
+    <p class="live"><i class="dot" aria-hidden="true"></i>LIVE di Sanjara</p>
+  </header>
+  <main id="isi">
+    <h1 class="h">Pilih meja kamu</h1>
+    <p class="muted" id="cap" aria-live="polite"></p>
+    <p>Ketuk nomor meja tempat kamu duduk. Tidak perlu stiker QR di meja.</p>
+    <div class="plan" id="plan" role="group" aria-label="Denah 15 meja"></div>
+    <p class="legend muted"><span class="sw free" aria-hidden="true"></span>kosong <span class="sw busy" aria-hidden="true"></span>terisi</p>
+    <section class="cat qr" id="qr" hidden aria-live="polite">
+      <h2 id="qrt">Meja 4</h2>
+      <div class="qrbox" id="qrbox"></div>
+      <p class="qrurl muted" id="qrurl"></p>
+      <p><b id="qrfriend"></b></p>
+      <a class="btn" id="go" href="../live/?meja=4">Masuk Live sebagai Meja 4</a>
+    </section>
+  </main>
+  <footer class="lf">
+    <p class="demo">Demo: semua data contoh. Tidak ada yang dikirim ke siapa pun.</p>
+    <a class="back" href="../#live">← Kembali ke situs Sanjara</a>
+  </footer>
+</body>
+</html>
