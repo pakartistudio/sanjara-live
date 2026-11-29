@@ -121,6 +121,7 @@ button.mine{width:100%;text-align:left;border:1px dashed #ff514777;background:#d
 .row[aria-checked=true] .check{background:var(--red2);border-color:var(--red2)}
 .row[aria-checked=true] .check svg{opacity:1;transform:none}
 .row .busy{font-size:13px;color:var(--muted)}
+.row .busy.no{color:var(--red2);font-weight:700}
 
 /* crush */
 .crush-h{padding-top:4px}

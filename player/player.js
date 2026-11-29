@@ -3,7 +3,7 @@
    Demo only: the queue is shared through this browser's localStorage, not a server. */
 (function () {
   var S = window.SJ, esc = S.esc, $ = function (id) { return document.getElementById(id); };
-  var MAX = 420, yt = null, ytReady = false, started = false, paused = false, loaded = null, checked = null, lastSig = '';
+  var MAX = 600, MIN = 60, yt = null, ytReady = false, started = false, paused = false, loaded = null, checked = null, lastSig = '';
 
   function mmss(x) { x = Math.max(0, Math.round(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
   function cover(it) { return '<span class="cover" style="--h:' + (it.h || 0) + (it.yt ? ';background-image:url(https://i.ytimg.com/vi/' + it.yt + '/mqdefault.jpg)' : '') + '" aria-hidden="true"></span>'; }
@@ -55,7 +55,10 @@
         var st = yt.getPlayerState(), d = yt.getDuration();
         if (d > 0) {
           n.d = Math.round(d); s.pos = Math.floor(yt.getCurrentTime());
-          if (checked !== n.yt) { checked = n.yt; if (d > MAX) { advance(s, 'Dilewati: "' + n.t + '" lebih dari 7 menit.'); return; } }
+          if (checked !== n.yt) { checked = n.yt; var vd = yt.getVideoData ? yt.getVideoData() : null;
+            if (vd && vd.isLive) { advance(s, 'Dilewati: "' + n.t + '" siaran live.'); return; }
+            if (d > MAX) { advance(s, 'Dilewati: "' + n.t + '" lebih dari 10 menit.'); return; }
+            if (d < MIN) { advance(s, 'Dilewati: "' + n.t + '" terlalu pendek (Shorts).'); return; } }
         }
         if (st === 0) advance(s);
       } else if (!n.yt) {
@@ -103,6 +106,7 @@
   $('addf').addEventListener('submit', function (e) {
     e.preventDefault();
     var id = ytId($('link').value); if (!id) { flash('Itu bukan link YouTube.'); return; }
+    if (/\/(shorts|live)\//i.test($('link').value)) { flash('Shorts dan siaran live tidak bisa diputar.'); return; }
     $('link').value = ''; flash('Menambahkan…');
     fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })

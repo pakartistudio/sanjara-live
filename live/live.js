@@ -64,18 +64,21 @@
         li = linkInfo[id] = { t: 'Memuat judul…', a: 'YouTube', loading: true };
         fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
           .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-          .then(function (j) { li.t = j.title || 'Video YouTube'; li.a = j.author_name || 'YouTube'; li.loading = false; li.bad = BAD.test(li.t); if (ytId($('q').value) === id) results(); })
-          .catch(function () { li.t = 'Video tidak ditemukan'; li.a = 'Cek lagi link-nya'; li.loading = false; li.dead = true; if (ytId($('q').value) === id) results(); });
+          .then(function (j) { li.t = j.title || 'Video YouTube'; li.a = j.author_name || 'YouTube'; li.loading = false; li.bad = BAD.test(li.t); refreshFor(id); })
+          .catch(function () { li.t = 'Video tidak ditemukan'; li.a = 'Cek lagi link-nya'; li.loading = false; li.dead = true; refreshFor(id); });
+        probeId(id);
       }
-      var key = 'yt:' + id, off = li.loading || li.dead || li.bad || busy(li.t);
+      li.short = /\/shorts\//i.test(raw); if (/\/live\//i.test(raw)) li.live = true;
+      var no = why(li), key = 'yt:' + id, off = li.loading || li.dead || !li.checked || !!no || busy(li.t);
       if (!off && sel === null && !li.picked) { sel = key; li.picked = true; }
       var on = sel === key && !off;
       if (sel === key && off) sel = null;
       $('res-h').textContent = 'Dari link YouTube';
       html = '<button type="button" class="row" role="radio" aria-checked="' + on + '" data-song="' + key + '"' + (off ? ' disabled' : '') + '>' + cover(0, 0, id) +
-        '<span class="t"><b>' + esc(li.t) + '</b><span>' + esc(li.a) + '</span></span>' +
-        (li.bad ? '<span class="busy">Ditolak: bukan lagu</span>' : li.loading ? '' : busy(li.t) ? '<span class="busy">Di antrian</span>' : li.dead ? '' : '<span class="check">' + CHECK + '</span>') + '</button>' +
-        '<p class="muted small">Lebih dari 7 menit otomatis dilewati saat diputar.</p>';
+        '<span class="t"><b>' + esc(li.t) + '</b><span>' + esc(li.a) + (li.dur ? ' · ' + mmss(li.dur) : '') + '</span></span>' +
+        (no ? '<span class="busy no">Ditolak</span>' : li.dead ? '' : (li.loading || !li.checked) ? '<span class="busy">Mengecek…</span>' : busy(li.t) ? '<span class="busy">Di antrian</span>' : '<span class="check">' + CHECK + '</span>') + '</button>' +
+        (no ? '<p class="note no" role="status">' + esc(no) + '</p>' : '') +
+        '<p class="muted small">Maks. 10 menit. Shorts dan siaran live tidak bisa.</p>';
     } else if (/^https?:\/\//i.test(raw)) {
       $('res-h').textContent = 'Hasil';
       html = '<p class="muted" style="padding:12px 0">Hanya link YouTube yang bisa dipakai.</p>';
@@ -89,11 +92,59 @@
       }).join('') : '<p class="muted" style="padding:12px 0">Belum ada di katalog demo. Paste link YouTube lagunya di atas.</p>';
     }
     $('results').innerHTML = html;
+    if (sel && !$('results').querySelector('[aria-checked="true"]')) sel = null; /* never keep a pick that is no longer on screen */
     var p = $('play');
     p.disabled = !sel || playing;
     p.lastChild.textContent = playing ? 'Lagumu sedang diputar, tunggu selesai' : !sel ? 'Pilih lagunya dulu' : mine > -1 ? 'Ganti lagumu dengan ini' : 'Putar lagu ini';
     $('swap').hidden = !(mine > -1 && !playing);
     if (mine > -1) $('swap').textContent = 'Lagumu sekarang: ' + st.queue[mine].t + ' (urutan ke-' + (mine + 1) + '). Pilih lagu lain untuk menggantinya, urutanmu tetap.';
+  }
+  /* ---------- link checks: a hidden YouTube player reads the real length, live status and embed rights ---------- */
+  var MAXLEN = 600, MINLEN = 60, probe = null, probeReady = false, probeWait = [], probing = null;
+  function why(li) {
+    if (li.dead) return '';
+    if (li.short) return 'Ditolak: Shorts tidak bisa diputar. Pakai link video lagunya yang biasa.';
+    if (li.live) return 'Ditolak: siaran live tidak bisa diputar.';
+    if (li.err) return 'Ditolak: pemilik video ini melarang diputar di luar YouTube. Coba versi lain dari lagunya.';
+    if (li.bad) return 'Ditolak: sepertinya bukan lagu (podcast, mix, atau kata yang diblokir).';
+    if (li.dur && li.dur < MINLEN) return 'Ditolak: video terlalu pendek (di bawah 1 menit), sepertinya Shorts atau potongan.';
+    if (li.dur > MAXLEN) return 'Ditolak: lebih dari 10 menit (' + mmss(li.dur) + ').';
+    return '';
+  }
+  function refreshFor(id) { if ($('search').open && ytId($('q').value) === id) results(); }
+  function ensureProbe(cb) {
+    if (probeReady) return cb();
+    probeWait.push(cb);
+    if (ensureProbe.started) return; ensureProbe.started = true;
+    function make() {
+      var box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:180px;pointer-events:none';
+      box.innerHTML = '<div id="probe"></div>'; document.body.appendChild(box);
+      probe = new YT.Player('probe', { width: 320, height: 180, playerVars: { mute: 1, playsinline: 1 }, events: {
+        onReady: function () { probeReady = true; probeWait.splice(0).forEach(function (f) { f(); }); },
+        onError: function (e) { var li = linkInfo[probing]; if (li && !li.checked) { li.err = e.data; li.checked = true; refreshFor(probing); } }
+      } });
+    }
+    if (window.YT && window.YT.Player) return make();
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); make(); };
+    var t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t);
+  }
+  function probeId(id) {
+    ensureProbe(function () {
+      probing = id; probe.mute(); probe.cueVideoById(id);
+      var n = 0, played = false; clearInterval(probeId.k);
+      probeId.k = setInterval(function () {
+        var li = linkInfo[id]; n++;
+        if (!li || probing !== id || li.checked) { clearInterval(probeId.k); return; }
+        var d = probe.getDuration ? probe.getDuration() : 0, vd = probe.getVideoData ? probe.getVideoData() : null;
+        if (vd && vd.isLive) { li.live = true; li.checked = true; }
+        else if (d > 0) { li.dur = Math.round(d); li.checked = true; }
+        else if (n === 6 && !played) { played = true; probe.playVideo(); } /* some videos only report their length once they start (muted, off-screen) */
+        else if (n > 25) { li.checked = true; } /* could not read it: let it through, the player still checks */
+        if (li.checked) { clearInterval(probeId.k); if (played) probe.stopVideo(); refreshFor(id); }
+      }, 300);
+    });
   }
   function openSearch() { sel = null; $('q').value = ''; results(); $('search').showModal(); }
   $('paste').addEventListener('click', function () {
@@ -109,7 +160,7 @@
     if (!sel) return;
     if (sel.indexOf('yt:') === 0) {
       var id = sel.slice(3), li = linkInfo[id];
-      var item = { t: li.t, a: li.a, h: 0, d: 240, by: st.meja, yt: id };
+      var item = { t: li.t, a: li.a, h: 0, d: li.dur || 240, by: st.meja, yt: id };
     } else {
       var s = S.SONGS.filter(function (x) { return x[0] === sel; })[0];
       var item = { t: s[0], a: s[1], h: s[2], d: s[3], by: st.meja };
