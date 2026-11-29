@@ -55,7 +55,7 @@
 
   /* ---------- song search ---------- */
   function results() {
-    var raw = $('q').value.trim(), v = raw.toLowerCase(), has = mySong() > -1 || st.now.by === st.meja;
+    var raw = $('q').value.trim(), v = raw.toLowerCase(), playing = st.now.by === st.meja, mine = mySong();
     var busy = function (t) { return st.now.t === t || st.queue.some(function (x) { return x.t === t; }); };
     var id = ytId(raw), html;
     if (id) {
@@ -67,7 +67,9 @@
           .then(function (j) { li.t = j.title || 'Video YouTube'; li.a = j.author_name || 'YouTube'; li.loading = false; li.bad = BAD.test(li.t); if (ytId($('q').value) === id) results(); })
           .catch(function () { li.t = 'Video tidak ditemukan'; li.a = 'Cek lagi link-nya'; li.loading = false; li.dead = true; if (ytId($('q').value) === id) results(); });
       }
-      var key = 'yt:' + id, off = li.loading || li.dead || li.bad || busy(li.t), on = sel === key && !off;
+      var key = 'yt:' + id, off = li.loading || li.dead || li.bad || busy(li.t);
+      if (!off && sel === null && !li.picked) { sel = key; li.picked = true; }
+      var on = sel === key && !off;
       if (sel === key && off) sel = null;
       $('res-h').textContent = 'Dari link YouTube';
       html = '<button type="button" class="row" role="radio" aria-checked="' + on + '" data-song="' + key + '"' + (off ? ' disabled' : '') + '>' + cover(0, 0, id) +
@@ -88,8 +90,10 @@
     }
     $('results').innerHTML = html;
     var p = $('play');
-    p.disabled = !sel || has;
-    p.lastChild.textContent = has ? 'Tunggu lagumu diputar dulu' : 'Putar lagu ini';
+    p.disabled = !sel || playing;
+    p.lastChild.textContent = playing ? 'Lagumu sedang diputar, tunggu selesai' : !sel ? 'Pilih lagunya dulu' : mine > -1 ? 'Ganti lagumu dengan ini' : 'Putar lagu ini';
+    $('swap').hidden = !(mine > -1 && !playing);
+    if (mine > -1) $('swap').textContent = 'Lagumu sekarang: ' + st.queue[mine].t + ' (urutan ke-' + (mine + 1) + '). Pilih lagu lain untuk menggantinya, urutanmu tetap.';
   }
   function openSearch() { sel = null; $('q').value = ''; results(); $('search').showModal(); }
   $('paste').addEventListener('click', function () {
@@ -105,13 +109,18 @@
     if (!sel) return;
     if (sel.indexOf('yt:') === 0) {
       var id = sel.slice(3), li = linkInfo[id];
-      st.queue.push({ t: li.t, a: li.a, h: 0, d: 240, by: st.meja, yt: id });
+      var item = { t: li.t, a: li.a, h: 0, d: 240, by: st.meja, yt: id };
     } else {
       var s = S.SONGS.filter(function (x) { return x[0] === sel; })[0];
-      st.queue.push({ t: s[0], a: s[1], h: s[2], d: s[3], by: st.meja });
+      var item = { t: s[0], a: s[1], h: s[2], d: s[3], by: st.meja };
     }
-    $('search').close(); buzz(20); st.tab = 'lagu'; render();
-    toast('Masuk antrian, urutan ke-' + st.queue.length);
+    var mj = st.meja; st = S.load(); st.meja = mj; st.tab = 'lagu';
+    var mi = mySong(), msg;
+    if (st.now.by === st.meja) { toast('Lagumu sedang diputar, tunggu selesai'); return; }
+    if (mi > -1) { st.queue[mi] = item; msg = 'Lagumu diganti, tetap urutan ke-' + (mi + 1); }
+    else { st.queue.push(item); msg = 'Masuk antrian, urutan ke-' + st.queue.length; }
+    $('search').close(); buzz(20); render();
+    toast(msg);
   });
 
   /* ---------- Crush ---------- */
