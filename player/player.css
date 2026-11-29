@@ -56,6 +56,10 @@ main{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start;pad
 .rm{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;flex:none}
 .rm:hover{background:#d4261d33;color:#fff}
 .rm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.addf{display:flex;gap:8px;margin-top:16px}
+.addf input{flex:1;min-height:50px;border-radius:14px;border:2px solid transparent;background:var(--card2);color:var(--text);padding:0 14px;font:inherit;font-size:16px}
+.addf input:focus{outline:none;border-color:var(--red2)}
+.addf button{min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700}
 .empty{color:var(--muted);padding:16px 8px}
 .foot{grid-column:1/-1;color:var(--muted);font-size:14px;text-align:center}
 .start{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0c0c0bf2;backdrop-filter:blur(8px);padding:24px;text-align:center}

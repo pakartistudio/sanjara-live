@@ -39,17 +39,17 @@
       var wait = n.d - st.pos; for (var k = 0; k < i; k++) wait += st.queue[k].d;
       mine = '<div class="mine">' + cover(st.queue[i].h, 0, st.queue[i].yt) + '<div class="t"><small>Lagu kamu</small><b>' + esc(st.queue[i].t) + ' · ' + esc(st.queue[i].a) + '</b><span>Urutan ke-' + (i + 1) + ' · sekitar ' + Math.max(1, Math.round(wait / 60)) + ' menit lagi</span></div></div>';
     } else {
-      mine = '<button type="button" class="mine" data-k="open" data-open><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="t"><small>Lagu kamu</small><b>Pilih lagumu</b><span>Siapa cepat, dia duluan</span></span></button>';
+      mine = '<button type="button" class="mine" data-k="open" data-open><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="t"><small>Lagu kamu</small><b>Pilih lagumu</b><span>Cari, atau paste link YouTube</span></span></button>';
     }
-    return '<section class="np" aria-label="Sedang diputar"><div class="np-art" style="--h:' + n.h + '">' + cover(n.h, 0, n.yt) + '</div>' +
-      '<div class="np-meta"><h2>' + esc(n.t) + '</h2><p>' + esc(n.a) + '</p><p class="by"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>' + (n.by ? 'dari Meja ' + n.by : 'Playlist Sanjara') + '</p></div>' +
+    return '<button type="button" class="searchbar" data-k="open" data-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cari lagu atau paste link YouTube</button>' + '<section class="np" aria-label="Sedang diputar"><div class="np-art" style="--h:' + n.h + '">' + cover(n.h, 0, n.yt) + '</div>' +
+      '<div class="np-meta"><h2>' + esc(n.t) + '</h2><p>' + esc(n.a) + '</p><p class="by"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>' + (n.idle ? 'Paste link YouTube untuk mulai' : n.by ? 'dari Meja ' + n.by : 'dari Kasir') + '</p></div>' +
       '<div class="prog" aria-hidden="true"><i style="--p:' + (st.pos / n.d) + '"></i></div>' +
       '<div class="times" aria-hidden="true"><span id="tnow">' + mmss(st.pos) + '</span><span id="tdur">' + mmss(n.d) + '</span></div></section>' +
       mine +
       '<h2 class="label">Antrian</h2>' +
       (st.queue.length ? '<ol class="list">' + st.queue.map(function (s, j) {
         var me = s.by === st.meja;
-        return '<li class="row' + (me ? ' me' : '') + '"><span class="n">' + (j + 1) + '</span>' + cover(s.h, 0, s.yt) + '<span class="t"><b>' + esc(s.t) + '</b><span>' + esc(s.a) + '</span></span><span class="tag">' + (me ? 'Kamu' : s.by ? 'Meja ' + s.by : 'Playlist') + '</span></li>';
+        return '<li class="row' + (me ? ' me' : '') + '"><span class="n">' + (j + 1) + '</span>' + cover(s.h, 0, s.yt) + '<span class="t"><b>' + esc(s.t) + '</b><span>' + esc(s.a) + '</span></span><span class="tag">' + (me ? 'Kamu' : s.by ? 'Meja ' + s.by : 'Kasir') + '</span></li>';
       }).join('') + '</ol>' : '<p class="muted">Antrian kosong. Lagumu bisa langsung diputar berikutnya.</p>');
   }
 
@@ -79,7 +79,7 @@
       html = '<p class="muted" style="padding:12px 0">Hanya link YouTube yang bisa dipakai.</p>';
     } else {
       var rows = S.SONGS.filter(function (s) { return !v || (s[0] + ' ' + s[1]).toLowerCase().indexOf(v) > -1; }).slice(0, v ? 10 : 8);
-      $('res-h').textContent = v ? 'Hasil' : 'Populer di Sanjara';
+      $('res-h').textContent = v ? 'Hasil (contoh demo, tanpa suara)' : 'Contoh lagu (demo, tanpa suara)';
       html = rows.length ? rows.map(function (s) {
         var b = busy(s[0]), on = sel === s[0];
         return '<button type="button" class="row" role="radio" aria-checked="' + on + '" data-song="' + esc(s[0]) + '"' + (b ? ' disabled' : '') + '>' + cover(s[2]) +
@@ -92,6 +92,10 @@
     p.lastChild.textContent = has ? 'Tunggu lagumu diputar dulu' : 'Putar lagu ini';
   }
   function openSearch() { sel = null; $('q').value = ''; results(); $('search').showModal(); }
+  $('paste').addEventListener('click', function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { $('q').focus(); toast('Tekan lama di kolom pencarian, lalu Tempel'); return; }
+    navigator.clipboard.readText().then(function (t) { $('q').value = (t || '').trim(); results(); if (!ytId(t || '')) toast('Yang disalin bukan link YouTube'); }, function () { $('q').focus(); toast('Tekan lama di kolom pencarian, lalu Tempel'); });
+  });
   $('q').addEventListener('input', results);
   $('results').addEventListener('click', function (e) {
     var b = e.target.closest('[data-song]'); if (!b || b.disabled) return;
@@ -367,7 +371,7 @@
     tick();
   }, 1000);
   function tick() {
-    var bar = document.querySelector('.prog i'); if (bar) bar.style.setProperty('--p', Math.min(1, st.pos / st.now.d));
+    var bar = document.querySelector('.prog i'); if (bar) bar.style.setProperty('--p', Math.min(1, st.pos / st.now.d || 0));
     var tn = $('tnow'); if (tn) tn.textContent = mmss(st.pos);
     var td = $('tdur'); if (td) td.textContent = mmss(st.now.d);
   }

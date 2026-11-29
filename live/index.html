@@ -18,9 +18,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800;900&display=swap">
-  <link rel="stylesheet" href="live.css">
-  <script src="live-state.js" defer></script>
-  <script src="live.js" defer></script>
+  <link rel="stylesheet" href="live.css?v=7">
+  <script src="live-state.js?v=7" defer></script>
+  <script src="live.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip" href="#isi">Langsung ke isi</a>
@@ -74,7 +74,8 @@
     <div class="grab" aria-hidden="true"></div>
     <h2 id="search-h">Pilih lagumu</h2>
     <label class="sr" for="q">Cari judul, penyanyi, atau paste link YouTube</label>
-    <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" autocomplete="off" placeholder="Cari lagu, atau paste link YouTube" enterkeyhint="search"></div>
+    <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" autocomplete="off" placeholder="Judul atau link YouTube" enterkeyhint="search"><button type="button" class="mini paste" id="paste">Tempel</button></div>
+    <p class="rule"><b>Lagu lain?</b> Buka YouTube, salin link lagunya, lalu tekan Tempel.</p>
     <p class="rule">1 lagu per meja. Pilih lagu berikutnya setelah lagumu diputar.</p>
     <p class="label" id="res-h">Populer di Sanjara</p>
     <div class="list pick" id="results" role="radiogroup" aria-labelledby="res-h"></div>

@@ -7,7 +7,8 @@
 
   function mmss(x) { x = Math.max(0, Math.round(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
   function cover(it) { return '<span class="cover" style="--h:' + (it.h || 0) + (it.yt ? ';background-image:url(https://i.ytimg.com/vi/' + it.yt + '/mqdefault.jpg)' : '') + '" aria-hidden="true"></span>'; }
-  function by(it) { return it.by ? 'Meja ' + it.by : 'Playlist Sanjara'; }
+  function by(it) { return it.by ? 'Meja ' + it.by : 'Kasir'; }
+  var IDLE = { t: 'Menunggu lagu', a: 'Paste link YouTube', h: 350, d: 0, by: 0, idle: true };
   function flash(t) { $('flash').textContent = t; clearTimeout(flash.k); flash.k = setTimeout(function () { $('flash').textContent = ''; }, 6000); }
   /* read-modify-write so guests' new songs are never overwritten */
   function update(fn) { var s = S.load(); fn(s); S.save(s); return s; }
@@ -15,8 +16,8 @@
   function advance(s, why) {
     if (why) flash(why);
     var n = s.queue.shift();
-    if (!n) { var c = S.SONGS[Math.floor(Math.random() * S.SONGS.length)]; n = { t: c[0], a: c[1], h: c[2], d: c[3], by: 0 }; }
-    s.now = n; s.pos = 0;
+    while (n && !n.yt) n = s.queue.shift(); /* demo catalog songs have no sound: the player only plays YouTube links */
+    s.now = n || IDLE; s.pos = 0;
   }
 
   function play(s) {
@@ -33,16 +34,16 @@
   function render(s) {
     var n = s.now;
     $('title').textContent = n.t;
-    $('who').textContent = n.a + ' · dari ' + by(n);
+    $('who').textContent = n.idle ? 'Paste link YouTube di halaman tamu atau di bawah, lagunya langsung diputar.' : n.a + ' · dari ' + by(n);
     $('tpos').textContent = mmss(s.pos); $('tdur').textContent = mmss(n.d);
-    $('bar').style.width = Math.min(100, (s.pos / n.d) * 100) + '%';
+    $('bar').style.width = Math.min(100, (s.pos / n.d || 0) * 100) + '%';
     var sig = JSON.stringify(s.queue.map(function (q) { return [q.t, q.by, q.yt]; }));
     if (sig === lastSig) return; lastSig = sig;
     $('qcount').textContent = s.queue.length ? s.queue.length + ' lagu' : '';
     $('queue').innerHTML = s.queue.length ? s.queue.map(function (q, i) {
       return '<li><span class="n">' + (i + 1) + '</span>' + cover(q) + '<span class="t"><b>' + esc(q.t) + '</b><span>' + esc(q.a) + '</span></span><span class="tag">' + by(q) + '</span>' +
         '<button type="button" class="rm" data-rm="' + i + '" aria-label="Hapus ' + esc(q.t) + ' dari antrian"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
-    }).join('') : '<li class="empty">Antrian kosong. Setelah lagu ini, Playlist Sanjara diputar.</li>';
+    }).join('') : '<li class="empty">Antrian kosong.</li>';
   }
 
   function tick() {
@@ -58,7 +59,7 @@
         }
         if (st === 0) advance(s);
       } else if (!n.yt) {
-        s.pos += 1; if (s.pos >= n.d) advance(s);
+        advance(s); /* idle or a silent demo song: play the next YouTube link as soon as there is one */
       }
     });
     if (started) play(s);
@@ -79,6 +80,7 @@
 
   $('go').addEventListener('click', function () {
     started = true; $('start').hidden = true; loaded = null;
+    update(function (s) { s.queue = s.queue.filter(function (q) { return q.yt; }); if (!s.now.yt) { s.now = IDLE; s.pos = 0; } });
     if (ytReady) { yt.playVideo(); }
     tick(); $('pp').focus();
   });
@@ -96,6 +98,17 @@
     render(s);
   });
 
+  /* the cashier can add a link too */
+  function ytId(v) { var x = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i.exec(v); return x ? x[1] : null; }
+  $('addf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = ytId($('link').value); if (!id) { flash('Itu bukan link YouTube.'); return; }
+    $('link').value = ''; flash('Menambahkan…');
+    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { var s = update(function (s) { s.queue.push({ t: j.title || 'Video YouTube', a: j.author_name || 'YouTube', h: 0, d: 240, by: 0, yt: id }); }); flash('Masuk antrian: ' + (j.title || 'Video YouTube')); render(s); })
+      .catch(function () { flash('Video tidak ditemukan. Cek lagi link-nya.'); });
+  });
   render(S.load());
   setInterval(tick, 1000);
   window.addEventListener('storage', function () { render(S.load()); });
