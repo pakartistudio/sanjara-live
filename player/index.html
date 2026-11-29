@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Player Musik | Demo Sanjara Live</title>
+  <meta name="description" content="Demo layar kasir Sanjara Live: memutar lagu pilihan tamu dari YouTube, urut siapa cepat dia duluan. Semua data contoh.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c0c0b">
+  <link rel="canonical" href="https://pakartistudio.github.io/sanjara-live/player/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Player Musik | Demo Sanjara Live">
+  <meta property="og:description" content="Demo layar kasir: lagu pilihan tamu diputar dari YouTube.">
+  <meta property="og:url" content="https://pakartistudio.github.io/sanjara-live/player/">
+  <meta property="og:image" content="https://pakartistudio.github.io/sanjara-live/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="player.css">
+  <script src="../live/live-state.js" defer></script>
+  <script src="player.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#isi">Langsung ke isi</a>
+  <header class="top">
+    <a class="logo" href="../" aria-label="Ayam Goreng Sanjara, ke beranda">SANJARA<span>Live</span></a>
+    <p class="tagline">Player · layar kasir</p>
+    <a class="pill" href="../live/?meja=4" target="_blank" rel="noopener">Buka halaman tamu</a>
+  </header>
+
+  <main id="isi">
+    <h1 class="sr">Player musik Sanjara Live</h1>
+    <section class="stage" aria-label="Sedang diputar">
+      <div class="screen" id="screen">
+        <div id="yt"></div>
+        <div class="art" id="art" aria-hidden="true"><span class="cover" id="artc"></span><p>Lagu contoh demo, tanpa suara.<br>Paste link YouTube dari halaman tamu untuk lagu sungguhan.</p></div>
+      </div>
+      <div class="meta">
+        <p class="now-l"><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>Sedang diputar</p>
+        <h2 id="title">-</h2>
+        <p class="who" id="who"></p>
+        <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+        <div class="times" aria-hidden="true"><span id="tpos">0:00</span><span id="tdur">0:00</span></div>
+        <div class="ctl">
+          <button type="button" class="round" id="pp" aria-label="Jeda"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ppi" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+          <button type="button" class="round" id="skip" aria-label="Lewati lagu ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2.5v14H17z"/></svg></button>
+        </div>
+        <p class="flash" id="flash" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="queue" aria-labelledby="q-h">
+      <h2 id="q-h">Antrian <small id="qcount"></small></h2>
+      <p class="muted">Siapa cepat, dia duluan. 1 lagu per meja. Lebih dari 7 menit otomatis dilewati.</p>
+      <ol id="queue"></ol>
+    </section>
+    <p class="foot">Demo: antrian dibagi lewat browser ini saja. Buka halaman tamu di tab lain di laptop yang sama. Versi asli memakai server, jadi HP tamu mana pun langsung masuk ke sini.</p>
+  </main>
+
+  <div class="start" id="start">
+    <div class="start-in">
+      <p class="logo big">SANJARA<span>Live</span></p>
+      <h2>Player musik untuk kasir</h2>
+      <p>Lagu pilihan tamu masuk otomatis dan diputar dari YouTube. Sambungkan laptop ini ke speaker.</p>
+      <button type="button" class="btn" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Mulai putar musik</button>
+    </div>
+  </div>
+</body>
+</html>
